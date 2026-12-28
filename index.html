@@ -1,0 +1,415 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zombies — CRT Terminal</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 10%,#343f3b,#111714 75%);color:#e6ead4;font:15px "Courier New",monospace;min-height:100vh;padding:24px}button,input,select{font:inherit}button{cursor:pointer;background:#c4df8f;color:#17220e;border:1px solid #d5efaa;border-radius:4px;padding:10px 15px;font-weight:bold}button:hover{filter:brightness(1.13)}button:disabled{opacity:.5;cursor:default}input,select{background:#14251e;color:#e3f0c4;border:1px solid #66805d;padding:10px;border-radius:4px;min-width:0}label{display:grid;gap:7px;color:#cad9b6}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,6vw,65px);letter-spacing:.11em;line-height:1;color:#e9e3ce}h2{font-size:28px;color:#d9f3a5;margin:8px 0}h3{font-size:21px;margin:9px 0}p,li{line-height:1.55;color:#b8c5a6}li{margin:10px 0}.cabinet{max-width:1080px;margin:auto;background:linear-gradient(140deg,#a69e83,#716c59 65%,#8d846a);border:2px solid #b0a88c;border-radius:30px 30px 38px 38px;padding:23px;box-shadow:0 12px 0 #4a473b,0 30px 55px #0008,inset 0 2px 2px #d4cab0}.brand{display:flex;align-items:center;gap:16px;padding:0 8px 20px;color:#262a21}.badge{width:63px;height:63px;display:grid;place-items:center;background:#262b23;color:#d8e6ab;border:3px solid #514f42;border-radius:12px;font-size:40px;font-weight:bold;position:relative}.badge span{position:absolute;font-size:17px;right:4px;top:3px}.eyebrow,.sub,.power,.screenhead,.screenfoot,.serial{font-size:11px;letter-spacing:.14em;font-weight:bold}.sub{color:#323a2a;margin-top:5px}.power{margin-left:auto;color:#252a20;white-space:nowrap}.power i{display:inline-block;width:10px;height:10px;background:#a5e26f;border-radius:50%;box-shadow:0 0 9px #baff73}.bezel{padding:15px;background:#252921;border:3px solid #514e40;border-radius:36px;box-shadow:inset 0 3px 8px #0009,0 2px 2px #c7bfa0}.screen{position:relative;overflow:hidden;border-radius:27px;background:radial-gradient(ellipse at center,#253e2c,#13241c 72%,#0b1711);border:2px solid #111b12;box-shadow:inset 0 0 30px #000a,0 0 4px #a5b97966;padding:20px 24px;min-height:500px;color:#d5ecaa}.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0002 0px,#0002 1px,transparent 2px,transparent 4px);border-radius:inherit;z-index:2}body.no-scan .screen:after{display:none}.screenhead,.screenfoot{display:flex;justify-content:space-between;color:#91ac80;gap:10px}.screenhead{padding:0 2px 12px;border-bottom:1px solid #65805a}.screenfoot{margin-top:24px;padding-top:12px;border-top:1px solid #506747}nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 24px}nav button,.secondary{background:#233828;border-color:#58734e;color:#c7dfab}nav button.selected{background:#bedb88;color:#15200f}.identity{display:flex;align-items:center;gap:14px;margin:18px 0}.identity label{flex:1}.bigavatar,.avatar{display:grid;place-items:center;border:1px solid #718a5e;background:#243c2c;border-radius:10px}.bigavatar{width:65px;height:65px;font-size:34px}.avatars{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 20px}.avatars button{font-size:23px;padding:6px 9px;background:#213629;border:1px solid #506b48}.avatars button.selected{border:2px solid #d6ef9e;background:#385034}.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}article,.box{border:1px solid #50684a;background:#192d21aa;border-radius:10px;padding:16px}article button{margin-top:10px}.join,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.join input{flex:1;width:90px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:15px 0}.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:12px 0}.seat{border:1px solid #536c48;background:#1a2e22;border-radius:9px;text-align:center;padding:10px 4px;overflow-wrap:anywhere}.avatar{width:42px;height:42px;margin:0 auto 6px;font-size:25px}.out{opacity:.42}.small{font-size:11px;color:#9eb48d}.box{margin:12px 0}.news,.messages{max-height:180px;overflow:auto}.line{padding:7px 0;border-bottom:1px solid #3e5339;font-size:13px;overflow-wrap:anywhere}.knobs{display:flex;gap:12px}.knob{width:31px;height:31px;border-radius:50%;background:linear-gradient(120deg,#686757,#33372e);border:2px solid #4d4b3d;box-shadow:0 3px 3px #36362c;position:relative}.knob:after{content:"";position:absolute;width:3px;height:11px;background:#bdb69b;left:12px;top:3px;transform:rotate(22deg)}.hardware{display:flex;align-items:center;gap:20px;padding:17px 12px 2px}.vents{height:28px;flex:1;max-width:300px;background:repeating-linear-gradient(90deg,#4a493c 0 4px,transparent 4px 10px);border-radius:5px}.serial{margin-left:auto;color:#37392c;line-height:1.3}#error{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#652f23;color:#fff4db;border-radius:6px;padding:10px;display:none;z-index:5}[hidden]{display:none!important}@media(max-width:600px){body{padding:7px}.cabinet{padding:10px;border-radius:18px}.bezel{padding:6px;border-radius:19px}.screen{padding:14px 12px;border-radius:13px}.brand{gap:9px}.power,.badge{display:none}.modes,.settings{grid-template-columns:1fr}.hardware{padding:12px 4px}.screenfoot{font-size:9px}}
+
+/* Phone and tablet layouts */
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100% }
+body{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,input,select{touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e6ffae;outline-offset:3px}
+@media (max-width:760px){
+ body{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .cabinet{width:100%;padding:12px;border-radius:22px}
+ .brand{padding:3px 4px 14px;gap:10px}
+ .badge{width:43px;height:43px;font-size:27px;border-radius:8px;flex-shrink:0}
+ .badge span{font-size:11px}
+ .power{display:none}
+ .bezel{padding:8px;border-radius:22px}
+ .screen{padding:16px;border-radius:16px;min-height:60vh}
+ .modes,.settings{grid-template-columns:1fr}
+ .roster{grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:7px}
+ .seat{padding:9px 5px}
+ nav{gap:6px;margin:12px 0 18px}
+ nav button{flex:1;padding:9px 6px;font-size:13px;white-space:nowrap}
+ button{min-height:44px}
+ input,select{font-size:16px;min-height:44px}
+ .avatars{gap:6px}
+ .avatars button{min-width:44px;min-height:44px}
+ .row button{min-height:44px}
+ .box{padding:12px}
+ .news,.messages{max-height:220px;overscroll-behavior:contain}
+}
+@media (max-width:420px){
+ .cabinet{padding:8px;border-radius:17px}
+ .bezel{padding:5px;border-radius:17px}
+ .screen{padding:12px 10px;border-radius:12px}
+ .badge{display:none}
+ .eyebrow,.sub,.screenhead,.screenfoot{letter-spacing:.08em;font-size:10px}
+ .roster{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .avatar{width:36px;height:36px;font-size:21px}
+ .row [data-target],.row [data-say]{flex:1 1 43%;padding:9px 6px}
+ .screenfoot{flex-wrap:wrap}
+ .hardware{gap:10px}
+ .serial{font-size:9px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.large-text{font-size:18px}
+.large-text button,.large-text input,.large-text select{font-size:18px}
+@media(max-width:760px){nav button{white-space:normal;flex:1 1 40%}}
+
+.back{margin:12px 0 0}
+
+.menu-stack{display:grid;gap:10px;margin:18px 0}
+.menu-stack button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#203829;color:#d4e9ae;border:1px solid #58734e;padding:15px}
+.menu-stack button b{font-size:19px}
+.menu-stack button span{font-size:12px;font-weight:normal;color:#a7bf92;text-align:right}
+@media(max-width:500px){.menu-stack button{align-items:flex-start;flex-direction:column;gap:4px}.menu-stack button span{text-align:left}}
+
+.boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse,#344331,#101710 72%);color:#c6e99a}
+.boot-tv{width:min(440px,100%);background:radial-gradient(ellipse,#304832,#112218 75%);border:12px solid #494b3b;border-radius:32px;box-shadow:0 12px 0 #252b22,0 25px 65px #0009,inset 0 0 36px #000b;padding:18px;text-align:center;position:relative;overflow:hidden}
+.boot-tv:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 2px 4px)}
+.boot-top,.boot-bottom{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.1em;gap:8px}
+.boot-top{border-bottom:1px solid #668058;padding-bottom:9px}
+.z-graphic{width:100%;display:block;max-height:34vh;overflow:hidden}
+.z-head{transform-origin:180px 220px;animation:rise 1.6s cubic-bezier(.15,.7,.25,1) both, sway 1.1s 1.6s ease-in-out infinite alternate}
+.eyes{animation:eyePulse .75s infinite alternate}
+.scanbeam{animation:scan 1.7s linear infinite}
+.boot-title{font-size:clamp(35px,8vw,60px);font-weight:bold;letter-spacing:.14em;text-shadow:0 0 15px #8fca5a88;animation:signal .4s 2}
+.boot-caption{font-size:11px;letter-spacing:.15em}
+.boot-progress{height:5px;background:#18291b;border:1px solid #6c875b;margin:18px 0 10px;overflow:hidden}
+.boot-progress i{display:block;height:100%;background:#c9ec8a;animation:load 3s linear forwards}
+.boot-bottom button{font-size:12px;min-height:36px;padding:6px 9px}
+@keyframes rise{from{transform:translateY(200px) rotate(-8deg);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes sway{to{transform:rotate(3deg)}}
+@keyframes eyePulse{to{opacity:.55}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(225px)}}
+@keyframes signal{25%{opacity:.65;transform:translateX(2px)}75%{transform:translateX(-2px)}}
+@keyframes load{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){.boot{display:none!important}}
+@media(min-width:1000px){body{padding:30px 24px}.cabinet{max-width:1180px;padding:28px}.screen{padding:26px 32px}.menu-stack{max-width:780px}.menu-stack button{min-height:64px}.roster{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
+
+.roster-head{display:flex;align-items:center;gap:8px;margin:12px 0 4px;color:#d4efa3;font-weight:bold}
+.roster-head strong{border:1px solid #6b8558;border-radius:20px;padding:2px 8px;font-size:12px}
+.eliminated-head{color:#d3ad93}
+.seat.out{opacity:.7;border:1px dashed #846e59;background:#2c2922}
+.count-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.count-grid>div{border:1px solid;border-radius:9px;padding:12px;text-align:center;font-weight:bold}
+.count-grid b{display:block;font-size:32px}
+.infected-count{color:#ffc49c;background:#442d23;border-color:#a56c4b!important}
+.healthy-count{color:#c4ef9c;background:#263f29;border-color:#72945d!important}
+[data-ready]{margin:8px 0;min-height:44px}
+
+.monitor-summary{border:2px solid #718a58;background:#192d20;border-radius:12px;padding:14px;margin:12px 0}
+.monitor-summary .count-grid{margin:10px 0}
+.power-row{display:flex;gap:8px;flex-wrap:wrap}
+.power-row span{flex:1;background:#213629;border:1px solid #526c48;border-radius:6px;padding:8px;font-size:13px}
+.power-row b{display:block}
+.power-row .on{color:#c4ef9c}.power-row .off{color:#ffc49c}
+.headline{margin-top:12px;padding:10px;border-left:3px solid #b8d985;background:#243b29;line-height:1.45}
+.headline .eyebrow{margin-bottom:4px}
+.seat.self{border:2px solid #c6e99a}
+.seat.out .small{color:#e3b69a}
+</style></head><body>
+<div id="boot" class="boot" role="dialog" aria-label="Zombies startup animation">
+<div class="boot-tv"><div class="boot-top"><span>QUARANTINE SYSTEMS</span><span>CAM 07 / LIVE</span></div>
+<svg class="z-graphic" viewBox="0 0 360 260" role="img" aria-label="Animated zombie silhouette">
+<defs>
+<radialGradient id="halo"><stop stop-color="#7fac57" stop-opacity=".55"/><stop offset="1" stop-color="#203726" stop-opacity="0"/></radialGradient>
+<linearGradient id="skin" x2=".8" y2="1"><stop stop-color="#b3ce80"/><stop offset="1" stop-color="#54734a"/></linearGradient>
+<filter id="eyeGlow"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<circle class="halo" cx="180" cy="124" r="120" fill="url(#halo)"/>
+<g class="z-head">
+<path d="M75 254 L91 218 129 200 142 175 219 172 227 199 269 217 287 254Z" fill="#435e42" stroke="#90ad67" stroke-width="2"/>
+<path d="M131 201 L146 224 161 209 175 236 191 211 212 222 229 199 210 191 151 190Z" fill="#263d2c"/>
+<path d="M114 94 Q99 91 103 116 Q106 134 121 134 M238 93 Q258 90 253 114 Q248 132 236 132" fill="#718e59" stroke="#a9c777" stroke-width="3"/>
+<path d="M119 71 L133 49 151 39 166 43 182 32 205 39 225 49 239 70 242 103 234 140 227 166 210 189 188 202 162 198 139 181 126 151 118 116Z" fill="url(#skin)" stroke="#b6ce81" stroke-width="3"/>
+<path d="M118 80 L110 66 124 48 140 39 145 24 160 36 173 24 188 31 208 27 219 40 239 47 247 70 238 80 222 60 204 54 192 61 176 50 158 61 140 57Z" fill="#283c2b" stroke="#78915a" stroke-width="3"/>
+<path d="M126 94 L143 85 169 91 174 103 153 112 133 108Z M187 102 L195 89 219 84 235 95 226 110 203 112Z" fill="#26382a"/>
+<g class="eyes" fill="#d7ff70"><circle cx="153" cy="100" r="6" filter="url(#eyeGlow)"/><circle cx="211" cy="99" r="6" filter="url(#eyeGlow)"/><ellipse cx="153" cy="100" rx="4" ry="3"/><ellipse cx="211" cy="99" rx="4" ry="3"/></g>
+<path d="M181 102 L172 126 184 130 193 124 M143 69 L156 78 151 89 M214 61 L207 76 215 82 M129 127 L145 137 151 153 M228 123 L210 137 215 150" fill="none" stroke="#41583a" stroke-width="4" stroke-linecap="round"/>
+<path d="M151 151 Q180 139 214 149 L206 171 187 181 166 174Z" fill="#26362a"/>
+<path d="M158 150 L166 160 174 149 183 158 191 147 200 157 207 149 M168 173 L175 165 184 174 193 164 203 170" fill="#c6d495" stroke="#c6d495" stroke-width="3"/>
+<path d="M140 112 L153 120 M139 118 L148 126 M216 116 L225 123" stroke="#9e684c" stroke-width="3"/>
+</g>
+<path class="scanbeam" d="M24 28 H336" stroke="#caff82" stroke-width="2" opacity=".8"/>
+</svg>
+<div class="boot-title">ZOMBIES</div><div class="boot-caption">INFECTED VS. THE DOCTOR</div>
+<div class="boot-progress"><i></i></div><div class="boot-bottom"><span>OUTBREAK SIGNAL</span><button id="skipBoot" class="secondary">Skip intro →</button></div>
+</div></div>
+<div class="cabinet"><header class="brand"><div class="badge">Z<span>✚</span></div><div><div class="eyebrow">SOCIAL DEDUCTION / CHANNEL 07</div><h1>ZOMBIES</h1><div class="sub">INFECTED VS. THE DOCTOR</div></div><div class="power"><i></i> SIGNAL ACTIVE</div></header>
+<div class="bezel"><div class="screen"><div class="screenhead"><span>● LIVE TERMINAL</span><span id="status">STANDBY</span></div>
+
+<button id="back" class="secondary back" hidden>← Back to menu</button>
+<button id="back" class="secondary back" hidden>← Back to menu</button>
+<nav hidden><button data-tab="play">Play</button><button data-tab="avatarPage">Avatar</button></nav>
+<section id="avatarPage" class="tab"><div class="eyebrow">IDENTITY TERMINAL</div><h2>Choose your avatar</h2><p>Set the name and avatar other players will see.</p>
+<div class="identity"><div id="preview" class="bigavatar">👨‍🚀</div><label>Player name<input id="name" maxlength="20" value="Player"></label></div>
+<div class="eyebrow">SELECT AVATAR</div><div id="avatars" class="avatars"></div><button id="saveAvatar">Save &amp; continue</button></section>
+<section id="play" class="tab" hidden>
+<div id="setup"><div class="eyebrow">BROADCAST CONTROL</div><h2>Main menu</h2><p>Choose a mode or open a utility.</p>
+<div class="menu-stack">
+<button data-go="soloSetup"><b>Single player</b><span>Play with AI opponents →</span></button>
+<div class="box"><b>Mobile solo edition</b><p>Online rooms require the separate Zombies server.</p></div>
+<button data-go="settings"><b>App settings</b><span>Display preferences →</span></button>
+<button data-go="guide"><b>Field guide</b><span>Read the rules →</span></button>
+</div></div><div id="game" hidden></div></section>
+<section id="sessionSetup" class="tab" hidden>
+<div class="eyebrow">SESSION CONTROL</div><h2 id="setupTitle">New session</h2>
+<p id="setupDesc">Configure your session before starting.</p>
+<div class="box" id="newOptions"><div class="eyebrow">GAME OPTIONS</div><div class="settings">
+<label>Room size <select id="size"></select></label>
+<label>Discussion duration <select id="duration"><option value="0">Skip discussion</option><option value="60">60 seconds</option><option value="90" selected>90 seconds</option><option value="120">120 seconds</option></select></label>
+<label>Chat mode <select id="chatMode"><option value="text">Text chat</option><option value="quick">Quick messages</option><option value="off">No chat</option></select></label></div></div>
+<button id="solo">Start solo</button>
+<div id="onlineControls" hidden><button id="host">Create room</button><div class="box"><h3>Join a room</h3><div class="join"><input id="code" placeholder="Room code" maxlength="6"><button id="join">Join</button></div></div></div>
+</section>
+<section id="settings" class="tab" hidden><div class="eyebrow">APPLICATION</div><h2>App settings</h2><div class="settings">
+<label>CRT scanlines <select id="scan"><option value="on">On</option><option value="off">Off</option></select></label>
+<label>Text size <select id="textSize"><option value="normal">Standard</option><option value="large">Large</option></select></label></div>
+<p>Display preferences are saved on this device.</p><button class="secondary" data-go="guide">Field guide →</button></section>
+<section id="rules" class="tab" hidden><div class="eyebrow">FIELD GUIDE / 01</div><h2>How to play</h2><ol><li>The Primary Infected secretly infects one player each round. Only the Primary can spread infection.</li><li>The Doctor chooses one player to heal. Healing the Primary eliminates them. If the Doctor is infected, they heal themselves and lose their healing turn.</li><li>Previously healed players can be infected again. Infection and healing notices are private.</li><li>Discuss, then vote. Anyone with the most votes is eliminated. A tie eliminates nobody.</li><li>The narrator announces when the Primary or Doctor is eliminated. Without the Doctor, healing stops.</li><li>Healthy players win when no infected remain. In the final two, the Doctor wins against an infected player. Otherwise, one infected and one healthy player means the infected win. Infected win when all survivors are infected.</li><li>Use Continue at each briefing and results checkpoint. Online checkpoints advance when all surviving human players are ready.</li></ol></section>
+<div class="screenfoot"><span>QUARANTINE SYSTEMS</span><span>◈  CRT / 1986</span></div></div></div>
+<footer class="hardware"><div class="vents"></div><div class="knobs"><span class="knob"></span><span class="knob"></span></div><div class="serial">Z–07<br>VIDEO UNIT</div></footer></div><div id="error" role="alert"></div><script>
+const avatars=['👨‍🚀','👩‍🔬','🤖','🐸','🦊','👻','🐱','🐙','🐼','🦉','🐝','🐲'];
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const id=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('');
+let localRoom=null;
+function player(name,avatar,bot=false){return {id:id(),secret:id(),name,avatar,bot,alive:true,it:false,primary:false,doctor:false,notes:[],votes:{}}}
+function living(r){return r.players.filter(p=>p.alive)}
+function announce(r,s){r.news.push('R'+r.round+' · '+s);if(r.news.length>80)r.news.shift()}
+function note(p,s){p.notes.push(s);if(p.notes.length>30)p.notes.shift()}
+
+
+function eliminate(r,p,reason){
+p.exit={status:p.it?'Infected':'Healthy',role:p.primary?'Primary Infected':p.doctor?'Doctor':p.it?'Infected':'Healthy',healed:!!p.healed,reason};
+p.alive=false;
+let msg=p.name+' eliminated · '+p.exit.role+(p.healed?' · Previously healed':'')+'.';
+if(p.primary)msg+=' Infection disabled.';
+if(p.doctor)msg+=' Healing disabled.';
+r.headline=msg;announce(r,msg);
+}
+const checkpoints=['roundStart','infectDone','healDone','preVote','results'];
+function begin(r){
+let a=r.players,primary=rand(a),doc=rand(a.filter(p=>p!==primary));primary.it=primary.primary=true;doc.doctor=true;
+r.round=1;r.news=[];r.headline='Match started.';r.started=true;announce(r,'Outbreak detected. Roles assigned privately.');phase(r,'roundStart')
+}
+function phase(r,s){
+r.phase=s;r.deadline=s==='discussion'?Date.now()+r.seconds*1000:0;r.due=Date.now()+1000;r.ready={};
+if(s==='roundStart'){r.roundNew=0;r.roundHeal=0;r.auto=false;announce(r,'Round '+r.round+' begins.')}
+if(s==='infectDone')announce(r,'Infection action complete.');
+if(s==='healDone')announce(r,'Doctor phase complete.');
+if(s==='discussion')announce(r,'Discussion channel open.');
+if(s==='preVote')announce(r,'Discussion complete. Review the outbreak totals before voting.');
+if(s==='vote'){r.ballots={};announce(r,'Voting is open.')}
+}
+function infect(r,target){
+let p=living(r).find(p=>p.primary),t=target;
+if(p&&t&&t.alive&&t!==p&&!t.it){t.it=true;r.roundNew++;r.headline='A player was infected.';announce(r,r.headline);note(t,'You were infected.');note(p,t.name+' was infected.');if(t.doctor){t.it=false;t.healed=true;r.roundHeal++;r.auto=true;r.headline='A player was healed.';announce(r,r.headline);note(t,'You healed yourself. Your healing turn is spent.');note(p,'Your target recovered immediately.')}}
+phase(r,'infectDone')
+}
+function heal(r,t){
+let d=living(r).find(p=>p.doctor);
+if(d&&!r.auto&&t&&t.alive&&t.it){r.roundHeal++;if(t.primary){t.healed=true;eliminate(r,t,'Doctor treatment');note(d,'You eliminated the Primary Infected.')}else{t.it=false;t.healed=true;r.headline='A player was healed.';announce(r,r.headline);note(t,'You were healed.');note(d,t.name+' was healed.')}}
+else if(d&&!r.auto&&t)note(d,'Your target was healthy.');
+phase(r,'healDone')
+}
+function outcome(r){
+let a=living(r),infected=a.filter(p=>p.it).length,healthy=a.length-infected;
+if(!infected)return 'Healthy players win. No infected remain.';
+if(infected===1&&healthy===1){if(a.some(p=>p.doctor&&!p.it))return 'Healthy players win. The Doctor survives the final encounter.';return 'The infected win. The final infected outlasts the last healthy player.';}
+if(!healthy)return 'The infected win. All survivors are infected.';
+return null
+}
+function check(r){let result=outcome(r);if(result){end(r,result);return true}return false}
+function end(r,s){r.phase='end';r.deadline=0;r.result=s;announce(r,s)}
+function voteEnd(r){
+let a=living(r),counts={};for(let v of Object.values(r.ballots))if(v)counts[v]=(counts[v]||0)+1;
+let max=Math.max(0,...Object.values(counts)),top=Object.keys(counts).filter(k=>counts[k]===max);
+if(top.length===1){let t=a.find(p=>p.id===top[0]);if(t)eliminate(r,t,'Vote')}
+else {r.headline='Vote tied. Nobody was eliminated.';announce(r,r.headline)}
+r.lastVotes=a.map(p=>p.name+' → '+(r.players.find(q=>q.id===r.ballots[p.id])?.name||'Abstained'));
+phase(r,'results')
+}
+function advance(r){
+if(r.phase==='roundStart')phase(r,'infect');
+else if(r.phase==='infectDone')phase(r,'heal');
+else if(r.phase==='healDone'){if(!check(r))phase(r,r.seconds&&r.chat!=='off'?'discussion':'preVote')}
+else if(r.phase==='preVote')phase(r,'vote');
+else if(r.phase==='results'){if(!check(r)){r.round++;phase(r,'roundStart')}}
+}
+function act(r,p,t){
+if(checkpoints.includes(r.phase)&&p.alive){r.ready[p.id]=true;let humans=living(r).filter(q=>!q.bot);if(humans.every(q=>r.ready[q.id]))advance(r)}
+else if(r.phase==='infect'&&p.primary&&p.alive)infect(r,t);
+else if(r.phase==='heal'&&p.doctor&&p.alive)heal(r,t);
+else if(r.phase==='vote'&&p.alive&&!Object.hasOwn(r.ballots,p.id)&&t&&t!==p&&t.alive){r.ballots[p.id]=t.id;if(living(r).every(q=>Object.hasOwn(r.ballots,q.id)))voteEnd(r)}
+}
+function tick(r){
+if(!r.started||r.phase==='end')return;
+let now=Date.now(),a=living(r);
+if(checkpoints.includes(r.phase)){
+if(!a.some(p=>!p.bot)&&now>=r.due)advance(r);
+}else if(r.phase==='infect'||r.phase==='heal'){
+let actor=a.find(p=>r.phase==='infect'?p.primary:p.doctor);
+if((!actor||r.phase==='heal'&&r.auto||actor.bot)&&now>=r.due){
+let opts=a.filter(p=>p!==actor),t=actor&&actor.bot?rand(opts):null;
+if(r.phase==='infect')infect(r,t);else heal(r,t)
+}
+}else if(r.phase==='discussion'){
+if(now>=r.deadline)phase(r,'preVote');
+else if(now>=r.due&&r.chat!=='off'){let b=rand(a.filter(p=>p.bot));if(b){let t=rand(a.filter(p=>p!==b));if(t)message(r,b,r.chat==='quick'?'I suspect '+t.name:'I’m watching '+t.name+'.')}r.due=now+8000}
+}else if(r.phase==='vote'){
+for(let p of a.filter(p=>p.bot&&!Object.hasOwn(r.ballots,p.id))){let opts=a.filter(q=>q!==p),suspected=opts.filter(q=>q.id===p.suspect);r.ballots[p.id]=rand(suspected.length?suspected:opts)?.id||null}
+if(a.every(p=>p.bot||Object.hasOwn(r.ballots,p.id)))voteEnd(r)
+}}
+function message(r,p,s){r.messages.push({name:p.name,avatar:p.avatar,text:s});if(r.messages.length>100)r.messages.shift()}
+function state(r,p){
+return {code:r.code,host:p.id===r.host,started:r.started,phase:r.phase,round:r.round,deadline:r.deadline,seconds:r.seconds,chat:r.chat,capacity:r.capacity,news:r.news,lastVotes:r.lastVotes||[],messages:r.messages,result:r.result,headline:r.headline,powers:{infection:living(r).some(q=>q.primary),healing:living(r).some(q=>q.doctor)},readyCount:living(r).filter(q=>!q.bot&&r.ready?.[q.id]).length,requiredCount:living(r).filter(q=>!q.bot).length,players:r.players.map(q=>({id:q.id,name:q.name,avatar:q.avatar,alive:q.alive,bot:q.bot,...(!q.alive?{exit:q.exit}:{}),...(r.phase==='end'?{role:q.primary?'Primary Infected':q.doctor?'Doctor':q.it?'Infected':'Healthy'}:{})})),me:{id:p.id,role:p.primary?'Primary Infected':p.doctor?'Doctor':p.it?'Infected':'Healthy',primary:p.primary,doctor:p.doctor,notes:p.notes,acted:r.phase==='vote'&&Object.hasOwn(r.ballots,p.id),ready:!!r.ready?.[p.id]},...(r.started?{counts:{new:r.roundNew,healed:r.roundHeal,infected:living(r).filter(p=>p.it).length,healthy:living(r).filter(p=>!p.it).length}}:{})}
+}
+
+async function localCall(op,b){
+if(op==='create'){
+if(!b.solo)throw Error('Online rooms require the host server. See Start-Zombies.cmd in the app download.');
+let capacity=Math.min(12,Math.max(5,Math.floor(+b.capacity||7)));
+let p=player(String(b.name||'Player').trim().slice(0,20)||'Player',avatars.includes(b.avatar)?b.avatar:avatars[0]);
+let r={code:'LOCAL',host:p.id,players:[p],capacity,seconds:[0,60,90,120].includes(+b.seconds)?+b.seconds:60,chat:['off','quick','text'].includes(b.chat)?b.chat:'text',round:0,phase:'lobby',started:false,news:[],messages:[]};
+let pool=['Mika','Rowan','Nova','Jules','Avery','Kai','Rin','Echo','Sage','Milo','Zee'];
+while(r.players.length<capacity)r.players.push(player(pool[r.players.length-1],avatars[r.players.length%avatars.length],true));
+localRoom=r;begin(r);return {token:p.secret,...state(r,p)}
+}
+if(op==='join')throw Error('Online rooms require the host server. See Start-Zombies.cmd in the app download.');
+let r=localRoom,p=r?.players.find(q=>q.secret===b.token&&!q.bot);
+if(!r||!p)throw Error('Invalid session');
+tick(r);
+if(op==='act'){if(b.round!==r.round||b.phase!==r.phase)throw Error('Turn has changed');act(r,p,r.players.find(q=>q.id===b.target))}
+else if(op==='chat'){if(r.phase!=='discussion'||!p.alive)throw Error('Chat unavailable');message(r,p,String(b.text||'').trim().slice(0,180));let q=r.players.find(q=>String(b.text||'').toLowerCase().includes(q.name.toLowerCase())&&q!==p);if(q)for(let bot of living(r).filter(q=>q.bot))bot.suspect=q.id}
+else if(op==='leave'){localRoom=null;return {ok:true}}
+return state(r,p)
+}
+const $=id=>document.getElementById(id);
+const faces=['👨‍🚀','👩‍🔬','🤖','🐸','🦊','👻','🐱','🐙','🐼','🦉','🐝','🐲'];
+let avatar=faces[0],session=null,view=null,signature='',busy=false,errTimer,lastTurn='';
+function stored(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function saveStored(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+let profile=stored('zombiesProfile'),prefs=stored('zombiesPrefs')||{};
+if(profile&&faces.includes(profile.avatar)){avatar=profile.avatar;$('name').value=profile.name||'Player'}
+$('scan').value=prefs.scan==='off'?'off':'on';
+$('textSize').value=prefs.textSize==='large'?'large':'normal';
+function applyPrefs(){document.body.classList.toggle('no-scan',$('scan').value==='off');document.body.classList.toggle('large-text',$('textSize').value==='large');saveStored('zombiesPrefs',{scan:$('scan').value,textSize:$('textSize').value})}
+applyPrefs();$('scan').onchange=applyPrefs;$('textSize').onchange=applyPrefs;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(let n=5;n<=12;n++)$('size').add(new Option(n+' players',n,n===7,n===7));
+function drawFaces(){
+$('preview').textContent=avatar;$('avatars').innerHTML=faces.map((f,i)=>'<button aria-label="Avatar '+(i+1)+'" class="'+(f===avatar?'selected':'')+'" data-face="'+i+'">'+f+'</button>').join('');
+$('avatars').querySelectorAll('button').forEach(b=>b.onclick=()=>{avatar=faces[+b.dataset.face];drawFaces()})
+}
+drawFaces();
+
+
+const routes={play:'play',avatar:'avatarPage',settings:'settings',guide:'rules',soloSetup:'sessionSetup',onlineSetup:'sessionSetup'};
+function route(){
+let key=location.hash.slice(1),active=!!session;
+if(!profile&&!active)key='avatar';else if(!routes[key])key='play';
+let target=routes[key]||'play';
+document.querySelector('nav').hidden=!profile&&!active;
+$('back').hidden=!(profile||active)||target==='play';
+document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!==target);
+document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('selected',x.dataset.tab===target));
+if(key==='avatar')$('saveAvatar').textContent=profile?'Save changes':'Save & continue';
+if(target==='sessionSetup'){
+let online=key==='onlineSetup';$('setupTitle').textContent=online?'Online room · New session':'Single player · New session';
+$('setupDesc').textContent=online?'Configure a room or join an existing one.':'Configure your AI opponents and discussion before starting.';
+$('solo').hidden=online;$('onlineControls').hidden=!online;
+}
+}
+function go(key){location.hash=key;route()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(Object.keys(routes).find(k=>routes[k]===b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('saveAvatar').onclick=()=>{
+let name=$('name').value.trim()||'Player';$('name').value=name;
+profile={name,avatar};saveStored('zombiesProfile',profile);go('play')
+};
+$('back').onclick=()=>go('play');
+window.addEventListener('hashchange',route);
+function error(s){$('error').textContent=s;$('error').style.display='block';clearTimeout(errTimer);errTimer=setTimeout(()=>$('error').style.display='none',4500)}
+async function call(op,data={}){
+if(true)return localCall(op,{...session,...data});
+let res=await fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...session,...data})});let j=await res.json();if(!res.ok)throw Error(j.error||'Request failed');return j
+}
+function options(){return {name:$('name').value,avatar,capacity:+$('size').value,seconds:+$('duration').value,chat:$('chatMode').value}}
+async function enter(op,extra){try{let j=await call(op,{...options(),...extra});session={code:j.code,token:j.token};if(false)sessionStorage.setItem('zombiesSession',JSON.stringify(session));signature='';accept(j)}catch(e){error(e.message)}}
+$('solo').onclick=()=>enter('create',{solo:true});
+$('host').onclick=()=>enter('create',{solo:false});
+$('join').onclick=()=>enter('join',{code:$('code').value.trim().toUpperCase()});
+function accept(j){
+if(j.players&&session&&location.hash!=='#play')go('play');
+view=j;let sig=JSON.stringify(j);if(sig===signature)return;signature=sig;render()
+}
+async function request(op,data={}){if(busy)return;busy=true;try{let j=await call(op,data);accept(j)}catch(e){error(e.message);signature=''}finally{busy=false}}
+async function leave(){if(session){try{await call('leave')}catch{}}session=null;view=null;signature='';if(false)sessionStorage.removeItem('zombiesSession');$('setup').hidden=false;$('game').hidden=true;$('status').textContent='STANDBY'}
+const stepInfo={
+roundStart:['Round briefing','A new round begins. Continue when you are ready for the infection phase.'],
+infectDone:['Infection phase complete','The Primary Infected has finished acting. Individual results remain private. Continue to the Doctor phase.'],
+healDone:['Doctor phase complete','Healing actions are resolved. Continue to discussion or the voting briefing.'],
+preVote:['Voting briefing','Review the outbreak totals and the remaining players before casting your vote.'],
+results:['Vote results','The ballot is resolved. Review who was eliminated before continuing.']
+};
+
+function render(){
+let v=view;if(!v?.players)return;
+$('setup').hidden=true;$('game').hidden=false;
+$('status').textContent=v.started?'ROUND '+v.round:'ROOM LOBBY';
+let me=v.me,alive=v.players.filter(p=>p.alive),self=v.players.find(p=>p.id===me.id),g=$('game');
+let old=$('chatInput')?.value||'',focus=document.activeElement?.id==='chatInput',historyOpen=$('history')?.open;
+let html='';
+if(v.started){
+html+='<div class="monitor-summary"><div class="eyebrow">LIVE MONITOR · ROUND '+v.round+'</div><div class="count-grid"><div class="infected-count"><b>'+v.counts.infected+'</b>Infected</div><div class="healthy-count"><b>'+v.counts.healthy+'</b>Healthy</div></div>';
+html+='<div class="power-row"><span>Infection <b class="'+(v.powers.infection?'on':'off')+'">'+(v.powers.infection?'Active':'Disabled')+'</b></span><span>Healing <b class="'+(v.powers.healing?'on':'off')+'">'+(v.powers.healing?'Active':'Disabled')+'</b></span></div>';
+html+='<div class="headline"><div class="eyebrow">NARRATOR</div><b>'+esc(v.headline||'Match started.')+'</b></div></div>';
+}
+const seat=p=>{
+let status=!p.alive?'Eliminated':p.id===me.id?(me.role==='Infected'||me.primary?'Infected':'Healthy'):'In game';
+if(p.role&&p.alive)status=p.role;
+let detail=p.exit?p.exit.status+' · '+p.exit.role+' · '+(p.exit.healed?'Healed':'Never healed')+' · '+p.exit.reason:'';
+return '<div class="seat '+(!p.alive?'out':p.id===me.id?'self':'')+'"><div class="avatar">'+esc(p.avatar)+'</div><b>'+esc(p.name)+(p.id===me.id?' (You)':'')+'</b><div class="small">'+esc(status)+'</div>'+(detail?'<div class="small">'+esc(detail)+'</div>':'')+'</div>'
+};
+html+='<div class="roster-head">Players <strong>'+alive.length+' left</strong></div><div class="roster">'+v.players.map(seat).join('')+'</div>';
+if(!v.started){
+html+='<div class="box"><h2>Room '+esc(v.code)+'</h2><p>'+v.players.length+' / '+v.capacity+' players</p>'+(v.host?'<button id="start" '+(v.players.length<5?'disabled':'')+'>Start match</button><p class="small">At least 5 players required.</p>':'<p>Waiting for the host.</p>')+'</div>';
+}else{
+html+='<div class="box"><div class="eyebrow">YOUR ROLE · PRIVATE</div><h2>'+esc(me.role)+'</h2>'+me.notes.slice(-3).map(n=>'<div class="line">'+esc(n)+'</div>').join('')+'</div>';
+html+='<div id="turnPanel" class="box"><div class="eyebrow">ROUND '+v.round+' / '+esc((stepInfo[v.phase]?.[0]||v.phase).toUpperCase())+'</div>';
+if(v.phase==='end')html+='<h2>'+esc(v.result)+'</h2>';
+else if(stepInfo[v.phase]){
+let info=stepInfo[v.phase];html+='<h2>'+esc(info[0])+'</h2><p>'+esc(info[1])+'</p>';
+if(v.phase==='results'&&v.lastVotes.length)html+='<details><summary>Votes</summary>'+v.lastVotes.map(n=>'<div class="line">'+esc(n)+'</div>').join('')+'</details>';
+html+=self?.alive?'<button data-ready '+(me.ready?'disabled':'')+'>'+(me.ready?'Waiting for others':'Continue →')+'</button><div class="small">Ready '+v.readyCount+' / '+v.requiredCount+'</div>':'<p>Spectating.</p>';
+}
+else if(!self?.alive)html+='<p>You are spectating.</p>';
+else if((v.phase==='infect'&&me.primary)||(v.phase==='heal'&&me.doctor)){
+html+='<h2>'+(me.primary?'Choose a player to infect':'Choose a player to heal')+'</h2><div class="row">'+alive.filter(p=>p.id!==me.id).map(p=>'<button data-target="'+p.id+'">'+esc(p.avatar)+' '+esc(p.name)+'</button>').join('')+'<button class="secondary" data-skip>Skip</button></div>';
+}else if(v.phase==='vote'){
+html+='<h2>Vote</h2>'+(me.acted?'<p>Vote recorded.</p>':'<div class="row">'+alive.filter(p=>p.id!==me.id).map(p=>'<button data-target="'+p.id+'">'+esc(p.avatar)+' '+esc(p.name)+'</button>').join('')+'</div>');
+}else if(v.phase==='discussion'){
+html+='<h2>Discussion · <span id="clock"></span></h2>';
+if(v.chat==='text')html+='<div class="row"><input id="chatInput" maxlength="180" placeholder="Say something"><button id="send">Send</button></div>';
+if(v.chat==='quick')html+='<div class="row">'+alive.filter(p=>p.id!==me.id).map(p=>'<button data-say="I suspect '+esc(p.name)+'">Suspect '+esc(p.name)+'</button>').join('')+'</div>';
+}else html+='<p>Waiting for the current player.</p>';
+html+='</div>';
+if(v.phase==='discussion')html+='<div class="box"><div class="eyebrow">CHAT</div><div class="messages">'+v.messages.slice(-30).map(m=>'<div class="line">'+esc(m.avatar)+' '+esc(m.name)+': '+esc(m.text)+'</div>').join('')+'</div></div>';
+html+='<details id="history" class="box" '+(historyOpen?'open':'')+'><summary>Update history</summary>'+v.news.slice(-20).reverse().map(n=>'<div class="line">'+esc(n)+'</div>').join('')+'</details>';
+}
+html+='<button id="leave" class="secondary">← Back to menu</button>';g.innerHTML=html;
+if($('start'))$('start').onclick=()=>request('start');
+$('leave').onclick=leave;
+g.querySelectorAll('[data-ready]').forEach(b=>b.onclick=()=>request('act',{target:null,round:v.round,phase:v.phase}));
+g.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>request('act',{target:b.dataset.target,round:v.round,phase:v.phase}));
+g.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>request('act',{target:null,round:v.round,phase:v.phase}));
+g.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>request('chat',{text:b.dataset.say}));
+if($('chatInput')){$('chatInput').value=old;if(focus)$('chatInput').focus();$('send').onclick=send;$('chatInput').onkeydown=e=>{if(e.key==='Enter')send()}}
+updateClock();
+let turn=v.started?v.code+':'+v.round+':'+v.phase:'';
+
+lastTurn=turn;
+}
+function send(){let el=$('chatInput'),s=el?.value.trim();if(s){el.value='';request('chat',{text:s})}}
+function updateClock(){if($('clock')&&view)$('clock').textContent=view.phase==='discussion'?Math.max(0,Math.ceil((view.deadline-Date.now())/1000))+'s':''}
+async function poll(){if(session&&!busy){try{let j=await call('state');accept(j)}catch(e){if(e.message==='Room not found'||e.message==='Invalid session'){leave();error(e.message)}}}updateClock()}
+try{session=true?null:JSON.parse(sessionStorage.getItem('zombiesSession')||'null')}catch{session=null}
+route();setInterval(poll,1000);poll();
+
+
+const boot=$('boot');
+function dismissBoot(){if(boot){boot.remove();clearTimeout(bootTimer)}}
+let bootTimer;
+if(boot){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)dismissBoot();else{bootTimer=setTimeout(dismissBoot,3200);$('skipBoot').onclick=dismissBoot;window.addEventListener('keydown',e=>{if(e.key==='Escape')dismissBoot()},{once:true})}}
+</script></body></html>
