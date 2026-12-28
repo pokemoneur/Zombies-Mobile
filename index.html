@@ -168,10 +168,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <label>Text size <select id="textSize"><option value="normal">Standard</option><option value="large">Large</option></select></label></div>
 <p>Display preferences are saved on this device.</p><button class="secondary" data-go="guide">Field guide →</button></section>
 <section id="rules" class="tab" hidden><div class="eyebrow">FIELD GUIDE / 01</div><h2>How to play</h2><ol>
-<li>Roles are private. The Primary Infected spreads infection, the Doctor heals, and the Angel protects or revives.</li>
-<li>Angels act first. A healthy target is protected for the round. An infected target is treated before infection. Treating the Primary eliminates them.</li>
+<li>Roles are private. The Primary Infected spreads infection and the Doctor heals. One randomly selected round includes Angels.</li>
+<li>During the Angel round, Angels act first. A healthy target is protected for the round. An infected target is treated before infection. Treating the Primary eliminates them.</li>
 <li>Infected players choose a target. An already infected or protected target wastes the turn. The Doctor can heal a healthy player by mistake and waste their turn.</li>
-<li>With 8 or more starting players, one randomly selected round can include a second Angel and recruitment. Doctors can recruit a second Doctor, and the Primary can recruit a second Infected. Infection status does not prevent recruitment. Doctors and the Primary cannot be recruited as Infected.</li>
+<li>With 5–7 starting players, the Angel round has one Angel. With 8 or more, that same round has two Angels and recruitment. Doctors can recruit a second Doctor, and the Primary can recruit a second Infected. Infection status does not prevent recruitment. Doctors and the Primary cannot be recruited as Infected.</li>
 <li>Discuss and vote. The player with the most votes is eliminated. A tie eliminates nobody. The narrator announces role eliminations and disabled powers.</li>
 <li>Healthy players win when no infected remain. In the final two, a healthy Doctor wins against an infected player. Otherwise the infected win. Infected also win when all survivors are infected.</li>
 <li>Continue at each briefing and results checkpoint. Online checkpoints advance when all surviving human players are ready.</li>
@@ -207,9 +207,10 @@ return []
 function begin(r){
 let pool=[...r.players];
 function take(){let p=rand(pool);pool=pool.filter(q=>q!==p);return p}
-let primary=take(),doc=take(),angel=take();
-primary.it=primary.primary=primary.infector=true;doc.doctor=doc.chiefDoctor=true;angel.angel=angel.originalAngel=true;
-r.bonusRound=r.players.length>=8?1+Math.floor(Math.random()*4):0;
+let primary=take(),doc=take();
+primary.it=primary.primary=primary.infector=true;doc.doctor=doc.chiefDoctor=true;
+r.angelRound=1+Math.floor(Math.random()*4);
+r.bonusRound=r.players.length>=8?r.angelRound:0;
 r.round=1;r.news=[];r.started=true;r.headline='Match started.';
 announce(r,'Outbreak detected. Roles assigned privately.');phase(r,'roundStart')
 }
@@ -217,14 +218,19 @@ function phase(r,s){
 r.phase=s;r.deadline=s==='discussion'?Date.now()+r.seconds*1000:0;r.due=Date.now()+1000;r.ready={};
 if(s==='roundStart'){
 r.roundNew=0;r.roundHeal=0;r.shields=new Set();r.turnUsed=new Set();
-if(r.round===r.bonusRound){let eligible=living(r).filter(p=>!p.angel&&!p.primary&&!p.doctor&&!p.infector);let second=rand(eligible);if(second){second.angel=true;note(second,'You are the second Angel for this round.')}}
-announce(r,'Round '+r.round+' begins.'+(r.round===r.bonusRound?' Bonus recruitment round!':''))
+for(let p of r.players)p.angel=false;
+if(r.round===r.angelRound){
+let eligible=living(r).filter(p=>!p.primary&&!p.doctor&&!p.infector);
+for(let i=0;i<(r.players.length>=8?2:1)&&eligible.length;i++){
+let angel=rand(eligible);angel.angel=true;note(angel,'You are an Angel for this round.');eligible=eligible.filter(p=>p!==angel)
+}}
+announce(r,'Round '+r.round+' begins.'+(r.round===r.bonusRound?' Bonus recruitment round!':'')+(r.round===r.angelRound?' Angel round!':''))
 }
 if(actionRole[s]){r.turnUsed=new Set();announce(r,({angel:'Angel protection phase.',infect:'Infection phase.',heal:'Doctor phase.',recruitDoctor:'Bonus · Doctor recruitment.',recruitInfect:'Bonus · Infected recruitment.'})[s])}
 if(s==='shieldDone')announce(r,'Protection actions complete.');
 if(s==='infectDone')announce(r,'Infection actions complete.');
 if(s==='healDone')announce(r,'Doctor actions complete.');
-if(s==='bonusDone'){announce(r,'Bonus round complete.');for(let p of r.players)if(p.angel&&!p.originalAngel)p.angel=false}
+if(s==='bonusDone')announce(r,'Bonus round complete.');
 if(s==='discussion')announce(r,'Discussion channel open.');
 if(s==='preVote')announce(r,'Review the outbreak totals before voting.');
 if(s==='vote'){r.ballots={};announce(r,'Voting is open.')}
@@ -283,7 +289,7 @@ else{r.headline='Vote tied. Nobody was eliminated.';announce(r,r.headline)}
 r.lastVotes=a.map(p=>p.name+' → '+(r.players.find(q=>q.id===r.ballots[p.id])?.name||'Abstained'));phase(r,'results')
 }
 function advance(r){
-if(r.phase==='roundStart')phase(r,'angel');
+if(r.phase==='roundStart')phase(r,r.round===r.angelRound?'angel':'infect');
 else if(r.phase==='shieldDone')phase(r,'infect');
 else if(r.phase==='infectDone')phase(r,'heal');
 else if(r.phase==='healDone'){
@@ -322,7 +328,7 @@ if(a.every(p=>Object.hasOwn(r.ballots,p.id)))voteEnd(r)
 function message(r,p,s){r.messages.push({name:p.name,avatar:p.avatar,text:s});if(r.messages.length>100)r.messages.shift()}
 function state(r,p){
 return {code:r.code,host:p.id===r.host,started:r.started,phase:r.phase,round:r.round,deadline:r.deadline,seconds:r.seconds,chat:r.chat,capacity:r.capacity,news:r.news,lastVotes:r.lastVotes||[],messages:r.messages,result:r.result,headline:r.headline,
-bonus:r.round===r.bonusRound,powers:{infection:living(r).some(q=>q.primary),healing:living(r).some(q=>q.doctor),protection:living(r).some(q=>q.angel)},
+bonus:r.round===r.bonusRound,angelRound:r.round===r.angelRound,powers:{infection:living(r).some(q=>q.primary),healing:living(r).some(q=>q.doctor),protection:living(r).some(q=>q.angel)},
 readyCount:living(r).filter(q=>!q.bot&&r.ready?.[q.id]).length,requiredCount:living(r).filter(q=>!q.bot).length,
 players:r.players.map(q=>({id:q.id,name:q.name,avatar:q.avatar,alive:q.alive,bot:q.bot,...(!q.alive?{exit:q.exit}:{}),...(r.phase==='end'?{role:q.primary?'Primary Infected':q.doctor?'Doctor':q.angel?'Angel':q.it?'Infected':'Healthy'}:{})})),
 me:{id:p.id,role:p.primary?'Primary Infected':p.doctor?'Doctor':p.infector?'Infected':p.angel?'Angel':p.it?'Infected':'Healthy',primary:p.primary,doctor:p.doctor,angel:p.angel,infector:p.infector,it:p.it,notes:p.notes,acted:r.phase==='vote'?Object.hasOwn(r.ballots,p.id):!!r.turnUsed?.has(p.id),canAct:!!actionRole[r.phase]&&actors(r).includes(p)&&!r.turnUsed.has(p.id),ready:!!r.ready?.[p.id]},
@@ -413,7 +419,7 @@ async function leave(){if(session){try{await call('leave')}catch{}}session=null;
 const stepInfo={
 shieldDone:['Protection complete','Angels have finished protecting or reviving players. Infection comes next.'],
 bonusDone:['Bonus actions complete','Recruitment has been resolved. Review the monitor before continuing.'],
-roundStart:['Round briefing','A new round begins. Angels act first, followed by infection and healing.'],
+roundStart:['Round briefing','Continue to the next phase. Angels act before infection only during the single Angel round.'],
 infectDone:['Infection phase complete','Infection actions are complete. Individual results remain private. Continue to the Doctor phase.'],
 healDone:['Doctor phase complete','Healing actions are resolved. Continue to discussion or the voting briefing.'],
 preVote:['Voting briefing','Review the outbreak totals and the remaining players before casting your vote.'],
@@ -428,7 +434,7 @@ let me=v.me,alive=v.players.filter(p=>p.alive),self=v.players.find(p=>p.id===me.
 let old=$('chatInput')?.value||'',focus=document.activeElement?.id==='chatInput',historyOpen=$('history')?.open;
 let html='';
 if(v.started){
-html+='<div class="monitor-summary"><div class="eyebrow">LIVE MONITOR · ROUND '+v.round+(v.bonus?' · BONUS ROUND':'')+'</div><div class="count-grid"><div class="infected-count"><b>'+v.counts.infected+'</b>Infected</div><div class="healthy-count"><b>'+v.counts.healthy+'</b>Healthy</div></div>';
+html+='<div class="monitor-summary"><div class="eyebrow">LIVE MONITOR · ROUND '+v.round+(v.bonus?' · BONUS ROUND':v.angelRound?' · ANGEL ROUND':'')+'</div><div class="count-grid"><div class="infected-count"><b>'+v.counts.infected+'</b>Infected</div><div class="healthy-count"><b>'+v.counts.healthy+'</b>Healthy</div></div>';
 html+='<div class="power-row"><span>Infection <b class="'+(v.powers.infection?'on':'off')+'">'+(v.powers.infection?'Active':'Disabled')+'</b></span><span>Healing <b class="'+(v.powers.healing?'on':'off')+'">'+(v.powers.healing?'Active':'Disabled')+'</b></span><span>Protection <b class="'+(v.powers.protection?'on':'off')+'">'+(v.powers.protection?'Active':'Disabled')+'</b></span></div>';
 html+='<div class="headline"><div class="eyebrow">NARRATOR</div><b>'+esc(v.headline||'Match started.')+'</b></div></div>';
 }
