@@ -167,7 +167,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <label>CRT scanlines <select id="scan"><option value="on">On</option><option value="off">Off</option></select></label>
 <label>Text size <select id="textSize"><option value="normal">Standard</option><option value="large">Large</option></select></label></div>
 <p>Display preferences are saved on this device.</p><button class="secondary" data-go="guide">Field guide →</button></section>
-<section id="rules" class="tab" hidden><div class="eyebrow">FIELD GUIDE / 01</div><h2>How to play</h2><ol><li>The Primary Infected secretly infects one player each round. Only the Primary can spread infection.</li><li>The Doctor chooses one player to heal. Healing the Primary eliminates them. If the Doctor is infected, they heal themselves and lose their healing turn.</li><li>Previously healed players can be infected again. Infection and healing notices are private.</li><li>Discuss, then vote. Anyone with the most votes is eliminated. A tie eliminates nobody.</li><li>The narrator announces when the Primary or Doctor is eliminated. Without the Doctor, healing stops.</li><li>Healthy players win when no infected remain. In the final two, the Doctor wins against an infected player. Otherwise, one infected and one healthy player means the infected win. Infected win when all survivors are infected.</li><li>Use Continue at each briefing and results checkpoint. Online checkpoints advance when all surviving human players are ready.</li></ol></section>
+<section id="rules" class="tab" hidden><div class="eyebrow">FIELD GUIDE / 01</div><h2>How to play</h2><ol>
+<li>Roles are private. The Primary Infected spreads infection, the Doctor heals, and the Angel protects or revives.</li>
+<li>Angels act first. A healthy target is protected for the round. An infected target is treated before infection. Treating the Primary eliminates them.</li>
+<li>Infected players choose a target. An already infected or protected target wastes the turn. The Doctor can heal a healthy player by mistake and waste their turn.</li>
+<li>With 8 or more starting players, one randomly selected round can include a second Angel and recruitment. Doctors can recruit a second Doctor, and the Primary can recruit a second Infected. Infection status does not prevent recruitment. Doctors and the Primary cannot be recruited as Infected.</li>
+<li>Discuss and vote. The player with the most votes is eliminated. A tie eliminates nobody. The narrator announces role eliminations and disabled powers.</li>
+<li>Healthy players win when no infected remain. In the final two, a healthy Doctor wins against an infected player. Otherwise the infected win. Infected also win when all survivors are infected.</li>
+<li>Continue at each briefing and results checkpoint. Online checkpoints advance when all surviving human players are ready.</li>
+</ol></section>
 <div class="screenfoot"><span>QUARANTINE SYSTEMS</span><span>◈  CRT / 1986</span></div></div></div>
 <footer class="hardware"><div class="vents"></div><div class="knobs"><span class="knob"></span><span class="knob"></span></div><div class="serial">Z–07<br>VIDEO UNIT</div></footer></div><div id="error" role="alert"></div><script>
 const avatars=['👨‍🚀','👩‍🔬','🤖','🐸','🦊','👻','🐱','🐙','🐼','🦉','🐝','🐲'];
@@ -434,7 +442,7 @@ html+='<div class="roster-head">Players <strong>'+alive.length+' left</strong></
 if(!v.started){
 html+='<div class="box"><h2>Room '+esc(v.code)+'</h2><p>'+v.players.length+' / '+v.capacity+' players</p>'+(v.host?'<button id="start" '+(v.players.length<5?'disabled':'')+'>Start match</button><p class="small">At least 5 players required.</p>':'<p>Waiting for the host.</p>')+'</div>';
 }else{
-html+='<div class="box"><div class="eyebrow">YOUR ROLE · PRIVATE</div><h2>'+esc(me.role)+'</h2>'+me.notes.slice(-3).map(n=>'<div class="line">'+esc(n)+'</div>').join('')+'</div>';
+html+='<div class="box"><div class="eyebrow">YOUR ROLE · PRIVATE</div><h2>'+esc(me.role)+'</h2><div class="small">Your status · '+(me.it?'Infected':'Healthy')+(me.angel?' · Angel':'')+'</div>'+me.notes.slice(-3).map(n=>'<div class="line">'+esc(n)+'</div>').join('')+'</div>';
 html+='<div id="turnPanel" class="box"><div class="eyebrow">ROUND '+v.round+' / '+esc((stepInfo[v.phase]?.[0]||v.phase).toUpperCase())+'</div>';
 if(v.phase==='end')html+='<h2>'+esc(v.result)+'</h2>';
 else if(stepInfo[v.phase]){
