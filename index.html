@@ -98,6 +98,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .headline .eyebrow{margin-bottom:4px}
 .seat.self{border:2px solid #c6e99a}
 .seat.out .small{color:#e3b69a}
+
+/* A little movement in the live terminal. */
+.monitor-summary{position:relative;overflow:hidden}
+.monitor-summary::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#d1f6a112 48%,transparent 60%);animation:monitorSweep 7s linear infinite;transform:translateX(-110%)}
+.seat{transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.seat:hover{transform:translateY(-2px);border-color:#a5c780}
+#turnPanel{border-left:3px solid #9abf75}
+#turnPanel button[data-target]:active{transform:scale(.97)}
+@keyframes monitorSweep{to{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.monitor-summary::after{animation:none}.seat{transition:none}}
 </style></head><body>
 <div id="boot" class="boot" role="dialog" aria-label="Zombies startup animation">
 <div class="boot-tv"><div class="boot-top"><span>QUARANTINE SYSTEMS</span><span>CAM 07 / LIVE</span></div>
@@ -164,97 +174,153 @@ const avatars=['👨‍🚀','👩‍🔬','🤖','🐸','🦊','👻','🐱','�
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const id=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('');
 let localRoom=null;
-function player(name,avatar,bot=false){return {id:id(),secret:id(),name,avatar,bot,alive:true,it:false,primary:false,doctor:false,notes:[],votes:{}}}
+function player(name,avatar,bot=false){return {id:id(),secret:id(),name,avatar,bot,alive:true,it:false,primary:false,doctor:false,chiefDoctor:false,angel:false,notes:[],votes:{}}}
 function living(r){return r.players.filter(p=>p.alive)}
 function announce(r,s){r.news.push('R'+r.round+' · '+s);if(r.news.length>80)r.news.shift()}
 function note(p,s){p.notes.push(s);if(p.notes.length>30)p.notes.shift()}
-
-
 function eliminate(r,p,reason){
-p.exit={status:p.it?'Infected':'Healthy',role:p.primary?'Primary Infected':p.doctor?'Doctor':p.it?'Infected':'Healthy',healed:!!p.healed,reason};
+p.exit={status:p.it?'Infected':'Healthy',role:p.primary?'Primary Infected':p.doctor?'Doctor':p.angel?'Angel':p.it?'Infected':'Healthy',healed:!!p.healed,reason};
 p.alive=false;
 let msg=p.name+' eliminated · '+p.exit.role+(p.healed?' · Previously healed':'')+'.';
 if(p.primary)msg+=' Infection disabled.';
-if(p.doctor)msg+=' Healing disabled.';
-r.headline=msg;announce(r,msg);
+if(p.doctor&&!living(r).some(q=>q.doctor))msg+=' Healing disabled.';
+r.headline=msg;announce(r,msg)
 }
-const checkpoints=['roundStart','infectDone','healDone','preVote','results'];
+const checkpoints=['roundStart','shieldDone','infectDone','healDone','bonusDone','preVote','results'];
+const actionRole={angel:'angel',infect:'infector',heal:'doctor',recruitDoctor:'doctor',recruitInfect:'primary'};
+function actors(r,phaseName=r.phase){
+let a=living(r);
+if(phaseName==='angel')return a.filter(p=>p.angel);
+if(phaseName==='infect')return a.some(p=>p.primary)?a.filter(p=>p.primary||p.infector):[];
+if(phaseName==='heal'||phaseName==='recruitDoctor')return a.filter(p=>p.doctor);
+if(phaseName==='recruitInfect')return a.filter(p=>p.primary);
+return []
+}
 function begin(r){
-let a=r.players,primary=rand(a),doc=rand(a.filter(p=>p!==primary));primary.it=primary.primary=true;doc.doctor=true;
-r.round=1;r.news=[];r.headline='Match started.';r.started=true;announce(r,'Outbreak detected. Roles assigned privately.');phase(r,'roundStart')
+let pool=[...r.players];
+function take(){let p=rand(pool);pool=pool.filter(q=>q!==p);return p}
+let primary=take(),doc=take(),angel=take();
+primary.it=primary.primary=primary.infector=true;doc.doctor=doc.chiefDoctor=true;angel.angel=angel.originalAngel=true;
+r.bonusRound=r.players.length>=8?1+Math.floor(Math.random()*4):0;
+r.round=1;r.news=[];r.started=true;r.headline='Match started.';
+announce(r,'Outbreak detected. Roles assigned privately.');phase(r,'roundStart')
 }
 function phase(r,s){
 r.phase=s;r.deadline=s==='discussion'?Date.now()+r.seconds*1000:0;r.due=Date.now()+1000;r.ready={};
-if(s==='roundStart'){r.roundNew=0;r.roundHeal=0;r.auto=false;announce(r,'Round '+r.round+' begins.')}
-if(s==='infectDone')announce(r,'Infection action complete.');
-if(s==='healDone')announce(r,'Doctor phase complete.');
+if(s==='roundStart'){
+r.roundNew=0;r.roundHeal=0;r.shields=new Set();r.turnUsed=new Set();
+if(r.round===r.bonusRound){let eligible=living(r).filter(p=>!p.angel&&!p.primary&&!p.doctor&&!p.infector);let second=rand(eligible);if(second){second.angel=true;note(second,'You are the second Angel for this round.')}}
+announce(r,'Round '+r.round+' begins.'+(r.round===r.bonusRound?' Bonus recruitment round!':''))
+}
+if(actionRole[s]){r.turnUsed=new Set();announce(r,({angel:'Angel protection phase.',infect:'Infection phase.',heal:'Doctor phase.',recruitDoctor:'Bonus · Doctor recruitment.',recruitInfect:'Bonus · Infected recruitment.'})[s])}
+if(s==='shieldDone')announce(r,'Protection actions complete.');
+if(s==='infectDone')announce(r,'Infection actions complete.');
+if(s==='healDone')announce(r,'Doctor actions complete.');
+if(s==='bonusDone'){announce(r,'Bonus round complete.');for(let p of r.players)if(p.angel&&!p.originalAngel)p.angel=false}
 if(s==='discussion')announce(r,'Discussion channel open.');
-if(s==='preVote')announce(r,'Discussion complete. Review the outbreak totals before voting.');
+if(s==='preVote')announce(r,'Review the outbreak totals before voting.');
 if(s==='vote'){r.ballots={};announce(r,'Voting is open.')}
 }
-function infect(r,target){
-let p=living(r).find(p=>p.primary),t=target;
-if(p&&t&&t.alive&&t!==p&&!t.it){t.it=true;r.roundNew++;r.headline='A player was infected.';announce(r,r.headline);note(t,'You were infected.');note(p,t.name+' was infected.');if(t.doctor){t.it=false;t.healed=true;r.roundHeal++;r.auto=true;r.headline='A player was healed.';announce(r,r.headline);note(t,'You healed yourself. Your healing turn is spent.');note(p,'Your target recovered immediately.')}}
-phase(r,'infectDone')
+function cure(r,t,source){
+if(t.primary){t.healed=true;r.roundHeal++;eliminate(r,t,'Treatment');note(source,'You eliminated the Primary Infected.');return}
+t.it=false;t.healed=true;r.roundHeal++;
+if(t.infector){t.infector=false;note(t,'You lost your infection ability.')}
+note(t,'You were healed.');note(source,t.name+' was healed.');
 }
-function heal(r,t){
-let d=living(r).find(p=>p.doctor);
-if(d&&!r.auto&&t&&t.alive&&t.it){r.roundHeal++;if(t.primary){t.healed=true;eliminate(r,t,'Doctor treatment');note(d,'You eliminated the Primary Infected.')}else{t.it=false;t.healed=true;r.headline='A player was healed.';announce(r,r.headline);note(t,'You were healed.');note(d,t.name+' was healed.')}}
-else if(d&&!r.auto&&t)note(d,'Your target was healthy.');
-phase(r,'healDone')
+function resolveAction(r,p,t){
+let mode=r.phase;
+if(!actionRole[mode]||!actors(r).includes(p)||r.turnUsed.has(p.id))return;
+if(t&&t.alive){
+if(mode==='angel'){
+if(t.it)cure(r,t,p);else note(p,t.name+' was already healthy.');
+if(t.alive){r.shields.add(t.id);note(p,t.name+' is protected this round.');note(t,'You are protected from infection this round.')}
+}else if(mode==='infect'){
+if(t===p||t.it){note(p,t.name+' was already infected. Turn wasted.')}
+else if(r.shields.has(t.id)){note(p,t.name+' was protected. Turn wasted.')}
+else if(t.doctor){note(p,t.name+' was healed by their own medical ability. Turn spent.');note(t,'You healed yourself after infection.');t.healed=true;r.roundNew++;r.roundHeal++}
+else{t.it=true;r.roundNew++;note(t,'You were infected.');note(p,t.name+' was infected.')}
+}else if(mode==='heal'){
+if(t.it)cure(r,t,p);else note(p,t.name+' was already healthy. Turn wasted.');
+}else if(mode==='recruitDoctor'){
+if(t===p||t.doctor||t.primary){note(p,'That player cannot be recruited. Turn wasted.')}
+else{t.doctor=true;note(t,'You are now the second Doctor.');note(p,t.name+' was recruited as a Doctor.')}
+}else if(mode==='recruitInfect'){
+if(t===p||t.doctor||t.infector){note(p,'That player cannot be recruited. Turn wasted.')}
+else if(r.shields.has(t.id)){note(p,t.name+' was protected. Turn wasted.')}
+else{t.infector=true;if(!t.it){t.it=true;r.roundNew++}note(t,'You are now the second Infected.');note(p,t.name+' was recruited as an Infected.')}
+}}
+r.turnUsed.add(p.id);
+if(actors(r).every(q=>r.turnUsed.has(q.id)))finishAction(r)
+}
+function finishAction(r){
+if(r.phase==='angel')phase(r,'shieldDone');
+else if(r.phase==='infect')phase(r,'infectDone');
+else if(r.phase==='heal')phase(r,'healDone');
+else if(r.phase==='recruitDoctor')phase(r,'recruitInfect');
+else if(r.phase==='recruitInfect')phase(r,'bonusDone')
 }
 function outcome(r){
 let a=living(r),infected=a.filter(p=>p.it).length,healthy=a.length-infected;
 if(!infected)return 'Healthy players win. No infected remain.';
-if(infected===1&&healthy===1){if(a.some(p=>p.doctor&&!p.it))return 'Healthy players win. The Doctor survives the final encounter.';return 'The infected win. The final infected outlasts the last healthy player.';}
+if(infected===1&&healthy===1){if(a.some(p=>p.doctor&&!p.it))return 'Healthy players win. The Doctor survives the final encounter.';return 'The infected win. The final infected outlasts the last healthy player.'}
 if(!healthy)return 'The infected win. All survivors are infected.';
 return null
 }
-function check(r){let result=outcome(r);if(result){end(r,result);return true}return false}
-function end(r,s){r.phase='end';r.deadline=0;r.result=s;announce(r,s)}
+function check(r){let result=outcome(r);if(result){r.phase='end';r.deadline=0;r.result=result;announce(r,result);return true}return false}
 function voteEnd(r){
 let a=living(r),counts={};for(let v of Object.values(r.ballots))if(v)counts[v]=(counts[v]||0)+1;
 let max=Math.max(0,...Object.values(counts)),top=Object.keys(counts).filter(k=>counts[k]===max);
 if(top.length===1){let t=a.find(p=>p.id===top[0]);if(t)eliminate(r,t,'Vote')}
-else {r.headline='Vote tied. Nobody was eliminated.';announce(r,r.headline)}
-r.lastVotes=a.map(p=>p.name+' → '+(r.players.find(q=>q.id===r.ballots[p.id])?.name||'Abstained'));
-phase(r,'results')
+else{r.headline='Vote tied. Nobody was eliminated.';announce(r,r.headline)}
+r.lastVotes=a.map(p=>p.name+' → '+(r.players.find(q=>q.id===r.ballots[p.id])?.name||'Abstained'));phase(r,'results')
 }
 function advance(r){
-if(r.phase==='roundStart')phase(r,'infect');
+if(r.phase==='roundStart')phase(r,'angel');
+else if(r.phase==='shieldDone')phase(r,'infect');
 else if(r.phase==='infectDone')phase(r,'heal');
-else if(r.phase==='healDone'){if(!check(r))phase(r,r.seconds&&r.chat!=='off'?'discussion':'preVote')}
+else if(r.phase==='healDone'){
+if(check(r))return;
+if(r.round===r.bonusRound)phase(r,'recruitDoctor');
+else phase(r,r.seconds&&r.chat!=='off'?'discussion':'preVote')
+}
+else if(r.phase==='bonusDone'){if(!check(r))phase(r,r.seconds&&r.chat!=='off'?'discussion':'preVote')}
 else if(r.phase==='preVote')phase(r,'vote');
-else if(r.phase==='results'){if(!check(r)){r.round++;phase(r,'roundStart')}}
+else if(r.phase==='results'&&!check(r)){r.round++;phase(r,'roundStart')}
 }
 function act(r,p,t){
-if(checkpoints.includes(r.phase)&&p.alive){r.ready[p.id]=true;let humans=living(r).filter(q=>!q.bot);if(humans.every(q=>r.ready[q.id]))advance(r)}
-else if(r.phase==='infect'&&p.primary&&p.alive)infect(r,t);
-else if(r.phase==='heal'&&p.doctor&&p.alive)heal(r,t);
-else if(r.phase==='vote'&&p.alive&&!Object.hasOwn(r.ballots,p.id)&&t&&t!==p&&t.alive){r.ballots[p.id]=t.id;if(living(r).every(q=>Object.hasOwn(r.ballots,q.id)))voteEnd(r)}
+if(checkpoints.includes(r.phase)&&p.alive){r.ready[p.id]=true;if(living(r).filter(q=>!q.bot).every(q=>r.ready[q.id]))advance(r)}
+else if(actionRole[r.phase])resolveAction(r,p,t);
+else if(r.phase==='vote'&&p.alive&&!Object.hasOwn(r.ballots,p.id)&&t!==p&&t?.alive){r.ballots[p.id]=t.id;if(living(r).every(q=>Object.hasOwn(r.ballots,q.id)))voteEnd(r)}
 }
 function tick(r){
 if(!r.started||r.phase==='end')return;
 let now=Date.now(),a=living(r);
-if(checkpoints.includes(r.phase)){
-if(!a.some(p=>!p.bot)&&now>=r.due)advance(r);
-}else if(r.phase==='infect'||r.phase==='heal'){
-let actor=a.find(p=>r.phase==='infect'?p.primary:p.doctor);
-if((!actor||r.phase==='heal'&&r.auto||actor.bot)&&now>=r.due){
-let opts=a.filter(p=>p!==actor),t=actor&&actor.bot?rand(opts):null;
-if(r.phase==='infect')infect(r,t);else heal(r,t)
-}
+if(checkpoints.includes(r.phase)){if(!a.some(p=>!p.bot)&&now>=r.due)advance(r)}
+else if(actionRole[r.phase]){
+let pending=actors(r).filter(p=>!r.turnUsed.has(p.id));
+if(!pending.length){if(now>=r.due)finishAction(r)}
+else{let p=pending[0];if(p.bot&&now>=r.due){
+let opts=a.filter(q=>q!==p);
+if(r.phase==='angel'||r.phase==='heal')opts=a;
+let t=rand(opts);resolveAction(r,p,t);r.due=now+1000
+}}
 }else if(r.phase==='discussion'){
 if(now>=r.deadline)phase(r,'preVote');
-else if(now>=r.due&&r.chat!=='off'){let b=rand(a.filter(p=>p.bot));if(b){let t=rand(a.filter(p=>p!==b));if(t)message(r,b,r.chat==='quick'?'I suspect '+t.name:'I’m watching '+t.name+'.')}r.due=now+8000}
+else if(now>=r.due){let b=rand(a.filter(p=>p.bot));if(b){let t=rand(a.filter(p=>p!==b));if(t)message(r,b,'I’m watching '+t.name+'.')}r.due=now+8000}
 }else if(r.phase==='vote'){
 for(let p of a.filter(p=>p.bot&&!Object.hasOwn(r.ballots,p.id))){let opts=a.filter(q=>q!==p),suspected=opts.filter(q=>q.id===p.suspect);r.ballots[p.id]=rand(suspected.length?suspected:opts)?.id||null}
-if(a.every(p=>p.bot||Object.hasOwn(r.ballots,p.id)))voteEnd(r)
+if(a.every(p=>Object.hasOwn(r.ballots,p.id)))voteEnd(r)
 }}
 function message(r,p,s){r.messages.push({name:p.name,avatar:p.avatar,text:s});if(r.messages.length>100)r.messages.shift()}
 function state(r,p){
-return {code:r.code,host:p.id===r.host,started:r.started,phase:r.phase,round:r.round,deadline:r.deadline,seconds:r.seconds,chat:r.chat,capacity:r.capacity,news:r.news,lastVotes:r.lastVotes||[],messages:r.messages,result:r.result,headline:r.headline,powers:{infection:living(r).some(q=>q.primary),healing:living(r).some(q=>q.doctor)},readyCount:living(r).filter(q=>!q.bot&&r.ready?.[q.id]).length,requiredCount:living(r).filter(q=>!q.bot).length,players:r.players.map(q=>({id:q.id,name:q.name,avatar:q.avatar,alive:q.alive,bot:q.bot,...(!q.alive?{exit:q.exit}:{}),...(r.phase==='end'?{role:q.primary?'Primary Infected':q.doctor?'Doctor':q.it?'Infected':'Healthy'}:{})})),me:{id:p.id,role:p.primary?'Primary Infected':p.doctor?'Doctor':p.it?'Infected':'Healthy',primary:p.primary,doctor:p.doctor,notes:p.notes,acted:r.phase==='vote'&&Object.hasOwn(r.ballots,p.id),ready:!!r.ready?.[p.id]},...(r.started?{counts:{new:r.roundNew,healed:r.roundHeal,infected:living(r).filter(p=>p.it).length,healthy:living(r).filter(p=>!p.it).length}}:{})}
+return {code:r.code,host:p.id===r.host,started:r.started,phase:r.phase,round:r.round,deadline:r.deadline,seconds:r.seconds,chat:r.chat,capacity:r.capacity,news:r.news,lastVotes:r.lastVotes||[],messages:r.messages,result:r.result,headline:r.headline,
+bonus:r.round===r.bonusRound,powers:{infection:living(r).some(q=>q.primary),healing:living(r).some(q=>q.doctor),protection:living(r).some(q=>q.angel)},
+readyCount:living(r).filter(q=>!q.bot&&r.ready?.[q.id]).length,requiredCount:living(r).filter(q=>!q.bot).length,
+players:r.players.map(q=>({id:q.id,name:q.name,avatar:q.avatar,alive:q.alive,bot:q.bot,...(!q.alive?{exit:q.exit}:{}),...(r.phase==='end'?{role:q.primary?'Primary Infected':q.doctor?'Doctor':q.angel?'Angel':q.it?'Infected':'Healthy'}:{})})),
+me:{id:p.id,role:p.primary?'Primary Infected':p.doctor?'Doctor':p.infector?'Infected':p.angel?'Angel':p.it?'Infected':'Healthy',primary:p.primary,doctor:p.doctor,angel:p.angel,infector:p.infector,it:p.it,notes:p.notes,acted:r.phase==='vote'?Object.hasOwn(r.ballots,p.id):!!r.turnUsed?.has(p.id),canAct:!!actionRole[r.phase]&&actors(r).includes(p)&&!r.turnUsed.has(p.id),ready:!!r.ready?.[p.id]},
+...(r.started?{counts:{new:r.roundNew||0,healed:r.roundHeal||0,infected:living(r).filter(p=>p.it).length,healthy:living(r).filter(p=>!p.it).length}}:{})}
 }
+
 
 async function localCall(op,b){
 if(op==='create'){
@@ -337,8 +403,10 @@ view=j;let sig=JSON.stringify(j);if(sig===signature)return;signature=sig;render(
 async function request(op,data={}){if(busy)return;busy=true;try{let j=await call(op,data);accept(j)}catch(e){error(e.message);signature=''}finally{busy=false}}
 async function leave(){if(session){try{await call('leave')}catch{}}session=null;view=null;signature='';if(false)sessionStorage.removeItem('zombiesSession');$('setup').hidden=false;$('game').hidden=true;$('status').textContent='STANDBY'}
 const stepInfo={
-roundStart:['Round briefing','A new round begins. Continue when you are ready for the infection phase.'],
-infectDone:['Infection phase complete','The Primary Infected has finished acting. Individual results remain private. Continue to the Doctor phase.'],
+shieldDone:['Protection complete','Angels have finished protecting or reviving players. Infection comes next.'],
+bonusDone:['Bonus actions complete','Recruitment has been resolved. Review the monitor before continuing.'],
+roundStart:['Round briefing','A new round begins. Angels act first, followed by infection and healing.'],
+infectDone:['Infection phase complete','Infection actions are complete. Individual results remain private. Continue to the Doctor phase.'],
 healDone:['Doctor phase complete','Healing actions are resolved. Continue to discussion or the voting briefing.'],
 preVote:['Voting briefing','Review the outbreak totals and the remaining players before casting your vote.'],
 results:['Vote results','The ballot is resolved. Review who was eliminated before continuing.']
@@ -352,12 +420,12 @@ let me=v.me,alive=v.players.filter(p=>p.alive),self=v.players.find(p=>p.id===me.
 let old=$('chatInput')?.value||'',focus=document.activeElement?.id==='chatInput',historyOpen=$('history')?.open;
 let html='';
 if(v.started){
-html+='<div class="monitor-summary"><div class="eyebrow">LIVE MONITOR · ROUND '+v.round+'</div><div class="count-grid"><div class="infected-count"><b>'+v.counts.infected+'</b>Infected</div><div class="healthy-count"><b>'+v.counts.healthy+'</b>Healthy</div></div>';
-html+='<div class="power-row"><span>Infection <b class="'+(v.powers.infection?'on':'off')+'">'+(v.powers.infection?'Active':'Disabled')+'</b></span><span>Healing <b class="'+(v.powers.healing?'on':'off')+'">'+(v.powers.healing?'Active':'Disabled')+'</b></span></div>';
+html+='<div class="monitor-summary"><div class="eyebrow">LIVE MONITOR · ROUND '+v.round+(v.bonus?' · BONUS ROUND':'')+'</div><div class="count-grid"><div class="infected-count"><b>'+v.counts.infected+'</b>Infected</div><div class="healthy-count"><b>'+v.counts.healthy+'</b>Healthy</div></div>';
+html+='<div class="power-row"><span>Infection <b class="'+(v.powers.infection?'on':'off')+'">'+(v.powers.infection?'Active':'Disabled')+'</b></span><span>Healing <b class="'+(v.powers.healing?'on':'off')+'">'+(v.powers.healing?'Active':'Disabled')+'</b></span><span>Protection <b class="'+(v.powers.protection?'on':'off')+'">'+(v.powers.protection?'Active':'Disabled')+'</b></span></div>';
 html+='<div class="headline"><div class="eyebrow">NARRATOR</div><b>'+esc(v.headline||'Match started.')+'</b></div></div>';
 }
 const seat=p=>{
-let status=!p.alive?'Eliminated':p.id===me.id?(me.role==='Infected'||me.primary?'Infected':'Healthy'):'In game';
+let status=!p.alive?'Eliminated':p.id===me.id?(me.it?'Infected':'Healthy'):'In game';
 if(p.role&&p.alive)status=p.role;
 let detail=p.exit?p.exit.status+' · '+p.exit.role+' · '+(p.exit.healed?'Healed':'Never healed')+' · '+p.exit.reason:'';
 return '<div class="seat '+(!p.alive?'out':p.id===me.id?'self':'')+'"><div class="avatar">'+esc(p.avatar)+'</div><b>'+esc(p.name)+(p.id===me.id?' (You)':'')+'</b><div class="small">'+esc(status)+'</div>'+(detail?'<div class="small">'+esc(detail)+'</div>':'')+'</div>'
@@ -375,15 +443,17 @@ if(v.phase==='results'&&v.lastVotes.length)html+='<details><summary>Votes</summa
 html+=self?.alive?'<button data-ready '+(me.ready?'disabled':'')+'>'+(me.ready?'Waiting for others':'Continue →')+'</button><div class="small">Ready '+v.readyCount+' / '+v.requiredCount+'</div>':'<p>Spectating.</p>';
 }
 else if(!self?.alive)html+='<p>You are spectating.</p>';
-else if((v.phase==='infect'&&me.primary)||(v.phase==='heal'&&me.doctor)){
-html+='<h2>'+(me.primary?'Choose a player to infect':'Choose a player to heal')+'</h2><div class="row">'+alive.filter(p=>p.id!==me.id).map(p=>'<button data-target="'+p.id+'">'+esc(p.avatar)+' '+esc(p.name)+'</button>').join('')+'<button class="secondary" data-skip>Skip</button></div>';
+else if(me.canAct){
+let labels={angel:'Protect or revive a player',infect:'Choose a player to infect',heal:'Choose a player to heal',recruitDoctor:'Recruit a second Doctor',recruitInfect:'Recruit a second Infected'};
+let tips={angel:'A healthy target is shielded for this round. An infected target is treated before infection.',infect:'Anyone may already be infected or protected. A failed choice spends your turn.',heal:'A healthy target wastes your turn.',recruitDoctor:'Choose an eligible player regardless of infection status.',recruitInfect:'Choose an eligible non-Doctor regardless of infection status.'};
+html+='<h2>'+labels[v.phase]+'</h2><p>'+tips[v.phase]+'</p><div class="row">'+alive.filter(p=>p.id!==me.id||v.phase==='angel'||v.phase==='heal').map(p=>'<button data-target="'+p.id+'">'+esc(p.avatar)+' '+esc(p.name)+'</button>').join('')+'<button class="secondary" data-skip>Skip</button></div>';
 }else if(v.phase==='vote'){
 html+='<h2>Vote</h2>'+(me.acted?'<p>Vote recorded.</p>':'<div class="row">'+alive.filter(p=>p.id!==me.id).map(p=>'<button data-target="'+p.id+'">'+esc(p.avatar)+' '+esc(p.name)+'</button>').join('')+'</div>');
 }else if(v.phase==='discussion'){
 html+='<h2>Discussion · <span id="clock"></span></h2>';
 if(v.chat==='text')html+='<div class="row"><input id="chatInput" maxlength="180" placeholder="Say something"><button id="send">Send</button></div>';
 if(v.chat==='quick')html+='<div class="row">'+alive.filter(p=>p.id!==me.id).map(p=>'<button data-say="I suspect '+esc(p.name)+'">Suspect '+esc(p.name)+'</button>').join('')+'</div>';
-}else html+='<p>Waiting for the current player.</p>';
+}else html+='<p>'+(me.acted?'Your action is recorded. Waiting for the others.':'Waiting for the current player.')+'</p>';
 html+='</div>';
 if(v.phase==='discussion')html+='<div class="box"><div class="eyebrow">CHAT</div><div class="messages">'+v.messages.slice(-30).map(m=>'<div class="line">'+esc(m.avatar)+' '+esc(m.name)+': '+esc(m.text)+'</div>').join('')+'</div></div>';
 html+='<details id="history" class="box" '+(historyOpen?'open':'')+'><summary>Update history</summary>'+v.news.slice(-20).reverse().map(n=>'<div class="line">'+esc(n)+'</div>').join('')+'</details>';
