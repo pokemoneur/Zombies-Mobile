@@ -169,7 +169,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <p>Display preferences are saved on this device.</p><button class="secondary" data-go="guide">Field guide →</button></section>
 <section id="rules" class="tab" hidden><div class="eyebrow">FIELD GUIDE / 01</div><h2>How to play</h2><ol>
 <li>Roles are private. The Primary Infected spreads infection and the Doctor heals. One randomly selected round includes Angels.</li>
-<li>During the Angel round, Angels act first. A healthy target is protected for the round. An infected target is treated before infection. Treating the Primary eliminates them.</li>
+<li>During the Angel round, Angels act first. A healthy target cannot be infected that round. An infected target cannot be voted out that round, even if healed. Angels do not heal their targets.</li>
 <li>Infected players choose a target. An already infected or protected target wastes the turn. The Doctor can heal a healthy player by mistake and waste their turn.</li>
 <li>With 5–7 starting players, the Angel round has one Angel. With 8 or more, that same round has two Angels and recruitment. Doctors can recruit a second Doctor, and the Primary can recruit a second Infected. Infection status does not prevent recruitment. Doctors and the Primary cannot be recruited as Infected.</li>
 <li>Discuss and vote. The player with the most votes is eliminated. A tie eliminates nobody. The narrator announces role eliminations and disabled powers.</li>
@@ -217,7 +217,7 @@ announce(r,'Outbreak detected. Roles assigned privately.');phase(r,'roundStart')
 function phase(r,s){
 r.phase=s;r.deadline=s==='discussion'?Date.now()+r.seconds*1000:0;r.due=Date.now()+1000;r.ready={};
 if(s==='roundStart'){
-r.roundNew=0;r.roundHeal=0;r.shields=new Set();r.turnUsed=new Set();
+r.roundNew=0;r.roundHeal=0;r.shields=new Set();r.voteShields=new Set();r.turnUsed=new Set();
 for(let p of r.players)p.angel=false;
 if(r.round===r.angelRound){
 let eligible=living(r).filter(p=>!p.primary&&!p.doctor&&!p.infector);
@@ -246,8 +246,11 @@ let mode=r.phase;
 if(!actionRole[mode]||!actors(r).includes(p)||r.turnUsed.has(p.id))return;
 if(t&&t.alive){
 if(mode==='angel'){
-if(t.it)cure(r,t,p);else note(p,t.name+' was already healthy.');
-if(t.alive){r.shields.add(t.id);note(p,t.name+' is protected this round.');note(t,'You are protected from infection this round.')}
+let wasInfected=t.it;
+if(t.alive){
+if(wasInfected){(r.voteShields??=new Set()).add(t.id);note(p,t.name+' cannot be voted out this round.');note(t,'You cannot be voted out this round.')}
+else{r.shields.add(t.id);note(p,t.name+' cannot be infected this round.');note(t,'You cannot be infected this round.')}
+}
 }else if(mode==='infect'){
 if(t===p||t.it){note(p,t.name+' was already infected. Turn wasted.')}
 else if(r.shields.has(t.id)){note(p,t.name+' was protected. Turn wasted.')}
@@ -284,7 +287,7 @@ function check(r){let result=outcome(r);if(result){r.phase='end';r.deadline=0;r.
 function voteEnd(r){
 let a=living(r),counts={};for(let v of Object.values(r.ballots))if(v)counts[v]=(counts[v]||0)+1;
 let max=Math.max(0,...Object.values(counts)),top=Object.keys(counts).filter(k=>counts[k]===max);
-if(top.length===1){let t=a.find(p=>p.id===top[0]);if(t)eliminate(r,t,'Vote')}
+if(top.length===1){let t=a.find(p=>p.id===top[0]);if(t&&r.voteShields?.has(t.id)){r.headline='Angel protection prevented an elimination this round.';announce(r,r.headline)}else if(t)eliminate(r,t,'Vote')}
 else{r.headline='Vote tied. Nobody was eliminated.';announce(r,r.headline)}
 r.lastVotes=a.map(p=>p.name+' → '+(r.players.find(q=>q.id===r.ballots[p.id])?.name||'Abstained'));phase(r,'results')
 }
@@ -458,8 +461,8 @@ html+=self?.alive?'<button data-ready '+(me.ready?'disabled':'')+'>'+(me.ready?'
 }
 else if(!self?.alive)html+='<p>You are spectating.</p>';
 else if(me.canAct){
-let labels={angel:'Protect or revive a player',infect:'Choose a player to infect',heal:'Choose a player to heal',recruitDoctor:'Recruit a second Doctor',recruitInfect:'Recruit a second Infected'};
-let tips={angel:'A healthy target is shielded for this round. An infected target is treated before infection.',infect:'Anyone may already be infected or protected. A failed choice spends your turn.',heal:'A healthy target wastes your turn.',recruitDoctor:'Choose an eligible player regardless of infection status.',recruitInfect:'Choose an eligible non-Doctor regardless of infection status.'};
+let labels={angel:'Protect a player',infect:'Choose a player to infect',heal:'Choose a player to heal',recruitDoctor:'Recruit a second Doctor',recruitInfect:'Recruit a second Infected'};
+let tips={angel:'Healthy targets cannot be infected this round. Infected targets cannot be voted out, even if healed.',infect:'Anyone may already be infected or protected. A failed choice spends your turn.',heal:'A healthy target wastes your turn.',recruitDoctor:'Choose an eligible player regardless of infection status.',recruitInfect:'Choose an eligible non-Doctor regardless of infection status.'};
 html+='<h2>'+labels[v.phase]+'</h2><p>'+tips[v.phase]+'</p><div class="row">'+alive.filter(p=>p.id!==me.id||v.phase==='angel'||v.phase==='heal').map(p=>'<button data-target="'+p.id+'">'+esc(p.avatar)+' '+esc(p.name)+'</button>').join('')+'<button class="secondary" data-skip>Skip</button></div>';
 }else if(v.phase==='vote'){
 html+='<h2>Vote</h2>'+(me.acted?'<p>Vote recorded.</p>':'<div class="row">'+alive.filter(p=>p.id!==me.id).map(p=>'<button data-target="'+p.id+'">'+esc(p.avatar)+' '+esc(p.name)+'</button>').join('')+'</div>');
